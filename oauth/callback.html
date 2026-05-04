@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OAuth Callback — AI寺子屋 Threads Coach</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    max-width: 720px; margin: 60px auto; padding: 0 24px;
+    line-height: 1.7; color: #111827; background: #FFFFFF;
+  }
+  h1 { color: #7C3AED; border-bottom: 2px solid #7C3AED; padding-bottom: 8px; }
+  .code-box {
+    background: #F3F4F6; padding: 16px 20px; border-radius: 8px;
+    font-family: ui-monospace, "SF Mono", "Menlo", monospace;
+    word-break: break-all; font-size: 0.95em; margin: 12px 0 8px;
+  }
+  button {
+    background: #7C3AED; color: #fff; border: none;
+    padding: 8px 18px; border-radius: 6px; cursor: pointer;
+    font-size: 1em; margin-right: 8px;
+  }
+  button:active { transform: translateY(1px); }
+  .err { color: #DC2626; }
+  .success { color: #047857; }
+  .step {
+    background: #F5F3FF; border-left: 4px solid #7C3AED;
+    padding: 12px 16px; margin: 16px 0; border-radius: 4px;
+  }
+  code {
+    background: #F3F4F6; padding: 2px 6px; border-radius: 3px;
+    font-size: 0.9em;
+  }
+  .meta { color: #6B7280; font-size: 0.85em; }
+  footer {
+    margin-top: 64px; padding-top: 16px; border-top: 1px solid #E5E7EB;
+    color: #6B7280; font-size: 0.85em; text-align: center;
+  }
+  footer a { color: #6B7280; }
+</style>
+</head>
+<body>
+<h1>Threads OAuth Callback</h1>
+
+<div id="result">読み込み中…</div>
+
+<footer>
+  <a href="../">Top</a> &middot;
+  <a href="../privacy.html">Privacy</a> &middot;
+  <a href="../terms.html">Terms</a> &middot;
+  <a href="../data-deletion.html">Data Deletion</a>
+  <br><br>
+  &copy; 2026 AI寺子屋 Craft Lab. Tokens are exchanged on the user's local machine; this page does not transmit or store any data.
+</footer>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code");
+  var err = params.get("error");
+  var errMsg = params.get("error_description") || params.get("error_message");
+  var state = params.get("state") || "";
+  var result = document.getElementById("result");
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  if (err) {
+    result.innerHTML =
+      '<p class="err"><strong>認証エラー:</strong> ' + escapeHtml(err) + '</p>' +
+      (errMsg ? '<p>' + escapeHtml(errMsg) + '</p>' : '') +
+      '<p>ターミナルに戻って、もう一度コマンドを実行してください。</p>';
+    return;
+  }
+
+  if (!code) {
+    result.innerHTML =
+      '<p class="err">code パラメータが見つかりません。</p>' +
+      '<p>このページは Threads OAuth のリダイレクト先として使われます。' +
+      '直接アクセスではなく、ターミナルからの認証フロー経由で開いてください。</p>';
+    return;
+  }
+
+  var stateLine = state
+    ? '<p class="meta">state: <code>' + escapeHtml(state) + '</code></p>'
+    : '';
+
+  result.innerHTML =
+    '<p class="success">認可コードを受信しました。</p>' +
+    '<p>下のコードをコピーして、ターミナルに貼り付けてください。</p>' +
+    '<div class="code-box" id="cd">' + escapeHtml(code) + '</div>' +
+    '<button id="copy-btn">コードをコピー</button>' +
+    '<button id="copy-cmd-btn">コマンドごとコピー</button>' +
+    stateLine +
+    '<div class="step">' +
+    '<strong>次の手順:</strong><br>' +
+    'ターミナルで以下を実行してください。' +
+    '<div class="code-box">cd ~/Desktop/環境開発パイプライン/tools/threads_consultant<br>' +
+    'python3 -m threads_oauth.cli --manual-code ' + escapeHtml(code) +
+    (state ? ' --manual-state ' + escapeHtml(state) : '') +
+    '</div>' +
+    '</div>';
+
+  document.getElementById("copy-btn").addEventListener("click", function () {
+    var btn = this;
+    navigator.clipboard.writeText(code).then(function () {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "コードをコピー"; }, 2000);
+    });
+  });
+  document.getElementById("copy-cmd-btn").addEventListener("click", function () {
+    var cmd =
+      "cd ~/Desktop/環境開発パイプライン/tools/threads_consultant && " +
+      "python3 -m threads_oauth.cli --manual-code " + code +
+      (state ? " --manual-state " + state : "");
+    var btn = this;
+    navigator.clipboard.writeText(cmd).then(function () {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "コマンドごとコピー"; }, 2000);
+    });
+  });
+})();
+</script>
+</body>
+</html>
