@@ -1,0 +1,18 @@
+title: AI寺子屋 Threads Coach Policies
+description: Privacy Policy / Terms of Service / Data Deletion Instructions for AI寺子屋 Threads Coach (Meta App Review)
+lang: ja
+theme: null
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Jekyll に未使用ファイル（手順書など）を含めない
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .gitignore
